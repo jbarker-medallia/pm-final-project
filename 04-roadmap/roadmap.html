@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamLine Spotlight · Now / Next / Later Roadmap</title>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #f6f7f9; --surface: #ffffff; --border: #c9ced6;
+    --text: #15181d; --muted: #444b55; --accent: #0b4fa8;
+    --core-bg: #dbe8ff; --core-fg: #0a3577;
+    --adj-bg: #d8f2e3; --adj-fg: #0c4d2b;
+    --exp-bg: #f6e3ff; --exp-fg: #5b1a7a;
+    --cut-bg: #fde2e1; --cut-fg: #7a1410;
+    --q-bg: #eceff3; --q-fg: #23272e;
+  }
+  [data-theme="dark"] {
+    --bg: #101317; --surface: #1b1f25; --border: #3a414c;
+    --text: #f1f3f6; --muted: #bcc3cd; --accent: #8cbcff;
+    --core-bg: #1c3561; --core-fg: #dbe8ff;
+    --adj-bg: #173d2a; --adj-fg: #d8f2e3;
+    --exp-bg: #3f1d52; --exp-fg: #f6e3ff;
+    --cut-bg: #5a1d1b; --cut-fg: #fde2e1;
+    --q-bg: #2b313a; --q-fg: #eceff3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 24px 28px 8px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between; }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  .anchors { color: var(--muted); margin: 0; font-size: 14px; }
+  .anchors b { color: var(--text); }
+  #themeToggle { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  #themeToggle:focus-visible, .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .mix { margin: 8px 28px 16px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 14px; }
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0 28px; }
+  @media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
+  .lane { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .lane h2 { margin: 0 0 2px; font-size: 18px; }
+  .lane .sub { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+  .card { display: block; width: 100%; text-align: left; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; font: inherit; cursor: pointer; }
+  .card .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .card .title { font-weight: 600; }
+  .card .id { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--q-bg); color: var(--q-fg); }
+  .chip.core { background: var(--core-bg); color: var(--core-fg); }
+  .chip.adj { background: var(--adj-bg); color: var(--adj-fg); }
+  .chip.exp { background: var(--exp-bg); color: var(--exp-fg); }
+  .details { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 14px; }
+  .card[aria-expanded="true"] .details { display: block; }
+  .details dt { font-weight: 700; margin-top: 6px; }
+  .details dd { margin: 0; color: var(--muted); }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  section.cut { margin: 16px 28px 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  section.cut h2 { margin: 0 0 8px; font-size: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--text); }
+  td .chip { white-space: nowrap; }
+  .cutchip { background: var(--cut-bg); color: var(--cut-fg); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>StreamLine Spotlight: Now / Next / Later</h1>
+    <p class="anchors"><b>Persona:</b> The Lapsed Loyalist · <b>Primary metric:</b> Retention · <b>Guardrail:</b> Retention Rate · <b>Capacity:</b> 2 eng + 1 designer, 3-week sprint</p>
+    <p class="anchors"><b>Moment of misery:</b> search and recommendations don't surface relevant titles for what the user likes, and they're hard to use.</p>
+  </div>
+  <button id="themeToggle" type="button" aria-pressed="false">🌙 Dark mode</button>
+</header>
+
+<div class="mix" id="mix"></div>
+
+<main class="board">
+  <section class="lane" aria-labelledby="h-now"><h2 id="h-now">Now</h2><p class="sub">This 3-week cycle. One major project (v1) + one quick win.</p><div id="lane-Now"></div></section>
+  <section class="lane" aria-labelledby="h-next"><h2 id="h-next">Next</h2><p class="sub">Next 1–2 cycles. Scoping has started.</p><div id="lane-Next"></div></section>
+  <section class="lane" aria-labelledby="h-later"><h2 id="h-later">Later</h2><p class="sub">Explore bets, Fill-Ins and the rest of the backlog.</p><div id="lane-Later"></div></section>
+</main>
+
+<section class="cut" aria-labelledby="h-cut">
+  <h2 id="h-cut">Cut List</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Feature</th><th>Scores</th><th>Reason</th></tr></thead>
+    <tbody id="cut-body"></tbody>
+  </table>
+</section>
+
+<script>
+const METRIC = "Primary: Retention (30-day return rate of returning/reactivated subscribers). Guardrail: Retention Rate must not drop.";
+const items = [
+  { id:"A5a", feature:"Personalized Spotlight Queue, v1", value:5, effort:3, quadrant:"Major Project", bucket:"70 Core", lane:"Now",
+    rationale:"The first shippable “Your Spotlight” row, built from existing taste data, goes straight at irrelevant recommendations, the main Retention problem.",
+    metric:"Retention: play-starts from the Spotlight row and 30-day return visits vs. the 50% holdout. Guardrail: Retention Rate.",
+    ships:"A “Your Spotlight” homepage row of 10 titles ranked from each subscriber's watch history and taste tags (rules-based, no new model), behind a feature flag for 50% of returning and reactivated subscribers.",
+    done:"Live to 50% of returning subscribers by the end of week 3, with impression, play and return-visit events reporting to the Retention dashboard." },
+  { id:"A1", feature:"Spotlight Curated Rail", value:4, effort:2, quadrant:"Quick Win", bucket:"70 Core", lane:"Now",
+    rationale:"Human picks skip the algorithm the Lapsed Loyalist stopped trusting, so the homepage feels personal right away. This gives Retention a quick lift.",
+    metric:"Retention: rail click-through and play-start feed the return-visit rate. Guardrail: Retention Rate.",
+    ships:"An editor-picked rail of 12 titles, refreshed weekly from a CMS list, placed above the algorithmic rows on the homepage.",
+    done:"Live to 100% of users by the end of week 2, with rail click-through and play-start tracked and the first weekly refresh published." },
+  { id:"A5", feature:"Personalized Spotlight Queue, full rollout", value:5, effort:5, quadrant:"Major Project", bucket:"70 Core", lane:"Next",
+    rationale:"Full AI ranking, feedback loop and 100% rollout are too big for one sprint. Scale it once A5a shows a Retention lift.",
+    metric:"Retention: 30-day return rate at 100% rollout vs. the A5a baseline. Guardrail: Retention Rate.",
+    scope:"Replace rules-based ranking with the AI taste-profile model, add “not for me” feedback, and roll out to 100% if A5a holds or lifts Retention." },
+  { id:"A2", feature:"“Why You'll Love This” Label", value:5, effort:2, quadrant:"Quick Win", bucket:"70 Core", lane:"Next",
+    rationale:"Telling users why a title fits them restores the sense of being understood and cuts decision paralysis. It reuses the taste signal from A5a, so it follows A5a.",
+    metric:"Retention: hover-to-play conversion and shorter browse-to-play time on Spotlight titles. Guardrail: Retention Rate.",
+    scope:"A one-line, AI-generated reason on hover for titles in the Spotlight rows, grounded in the same taste signal as A5." },
+  { id:"A4", feature:"Mood-Based Entry Point", value:4, effort:2, quadrant:"Quick Win", bucket:"10 Explore", lane:"Later",
+    rationale:"Could make discovery feel easier and less like search, but nobody has tested whether lapsed users will pick a mood at login.",
+    metric:"Retention: share of sessions reaching a play in under 1 minute. Guardrail: Retention Rate.",
+    outcome:"Lapsed loyalists find something to watch in under 1 minute by choosing a mood instead of searching.",
+    source:"Module 2 discovery interviews (lapsed-subscriber synthesis)" },
+  { id:"A6", feature:"Spotlight Digest Email", value:4, effort:2, quadrant:"Quick Win", bucket:"20 Adjacent", lane:"Later",
+    rationale:"A win-back channel for lapsed loyalists, but it needs A5 picks to be good, or it spreads the same irrelevant recommendations.",
+    metric:"Retention: email-to-session reactivation rate. Guardrail: Retention Rate (and unsubscribe rate).",
+    outcome:"Lapsed and at-risk subscribers come back to the app because of 3 picks that feel personal.",
+    source:"Lifecycle / CRM marketing team" },
+  { id:"A3", feature:"Hidden Gem Badge", value:3, effort:1, quadrant:"Fill-In", bucket:"70 Core", lane:"Later",
+    rationale:"Appeals to discerning taste but doesn't fix bad recommendations. It's cheap, but a distraction this quarter.",
+    metric:"Retention: plays of badged long-tail titles. Guardrail: Retention Rate.",
+    outcome:"Discerning viewers spot high-quality titles that few people have seen, without having to dig.",
+    source:"Content & editorial team" },
+  { id:"A7", feature:"Curator Profiles", value:3, effort:4, quadrant:"Time Sinker", bucket:"10 Explore", lane:"Cut",
+    reason:"Time Sinker (V3/E4): it needs a social graph and profile pages, and following someone else's taste doesn't fix “the service doesn't know me.”" },
+  { id:"A8", feature:"Watch Party (Spotlight)", value:2, effort:5, quadrant:"Time Sinker", bucket:"10 Explore", lane:"Cut",
+    reason:"Time Sinker (V2/E5): real-time sync and chat would use the whole team for a co-viewing problem the persona doesn't have." },
+  { id:"A9", feature:"Advanced Filter Engine", value:3, effort:3, quadrant:"Time Sinker", bucket:"70 Core", lane:"Cut",
+    reason:"Time Sinker (V3/E3): it pushes discovery back onto the user. Personalization (A5) addresses the same pain better." },
+  { id:"A10", feature:"Offline Download", value:2, effort:4, quadrant:"Time Sinker", bucket:"20 Adjacent", lane:"Cut",
+    reason:"Time Sinker (V2/E4): heavy DRM and storage work that has nothing to do with relevance-driven churn." }
+];
+
+const bucketClass = b => b.startsWith("70") ? "core" : b.startsWith("20") ? "adj" : "exp";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const chips = it => `<div class="chips">
+  <span class="chip">Value ${it.value}</span><span class="chip">Effort ${it.effort}</span>
+  <span class="chip">${esc(it.quadrant)}</span><span class="chip ${bucketClass(it.bucket)}">${esc(it.bucket)}</span></div>`;
+
+function detailsFor(it) {
+  let rows = `<dt>Rationale</dt><dd>${esc(it.rationale)}</dd><dt>Metric link</dt><dd>${esc(it.metric)}</dd>`;
+  if (it.lane === "Now") rows += `<dt>What ships</dt><dd>${esc(it.ships)}</dd><dt>Done when</dt><dd>${esc(it.done)}</dd>`;
+  if (it.lane === "Next") rows += `<dt>Scope</dt><dd>${esc(it.scope)}</dd>`;
+  if (it.lane === "Later") rows += `<dt>Outcome</dt><dd>${esc(it.outcome)}</dd><dt>Request came from</dt><dd>${esc(it.source)}</dd>`;
+  return `<dl>${rows}</dl>`;
+}
+
+["Now","Next","Later"].forEach(lane => {
+  const el = document.getElementById("lane-" + lane);
+  items.filter(i => i.lane === lane).forEach(it => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "card"; b.setAttribute("aria-expanded","false");
+    b.innerHTML = `<div class="top"><span class="title">${esc(it.feature)}</span><span class="id">${it.id}</span></div>
+      ${chips(it)}<div class="hint">Click to expand</div><div class="details">${detailsFor(it)}</div>`;
+    b.addEventListener("click", () => {
+      const open = b.getAttribute("aria-expanded") === "true";
+      b.setAttribute("aria-expanded", String(!open));
+      b.querySelector(".hint").textContent = open ? "Click to expand" : "Click to collapse";
+    });
+    el.appendChild(b);
+  });
+});
+
+document.getElementById("cut-body").innerHTML = items.filter(i => i.lane === "Cut").map(it =>
+  `<tr><td><b>${it.id}</b></td><td>${esc(it.feature)}<div class="chips"><span class="chip cutchip">Cut</span><span class="chip ${bucketClass(it.bucket)}">${esc(it.bucket)}</span></div></td>
+   <td><span class="chip">V${it.value} / E${it.effort}</span> <span class="chip">${esc(it.quadrant)}</span></td><td>${esc(it.reason)}</td></tr>`).join("");
+
+// Now lane mix computed from the data
+const now = items.filter(i => i.lane === "Now");
+const pct = p => Math.round(100 * now.filter(i => i.bucket.startsWith(p)).length / now.length);
+const ids = p => now.filter(i => i.bucket.startsWith(p)).map(i => i.id).join(", ") || "none";
+document.getElementById("mix").innerHTML =
+  `<b>Now lane mix (70 / 20 / 10):</b> 70 Core ${pct("70")}% (${ids("70")}) · 20 Adjacent ${pct("20")}% (${ids("20")}) · 10 Explore ${pct("10")}% (${ids("10")}). This cycle is all Core because the misery is in core discovery.`;
+
+// Theme toggle
+const root = document.documentElement, tgl = document.getElementById("themeToggle");
+function setTheme(t) {
+  root.setAttribute("data-theme", t);
+  tgl.textContent = t === "dark" ? "☀️ Light mode" : "🌙 Dark mode";
+  tgl.setAttribute("aria-pressed", String(t === "dark"));
+}
+setTheme(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+tgl.addEventListener("click", () => setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+</script>
+</body>
+</html>
