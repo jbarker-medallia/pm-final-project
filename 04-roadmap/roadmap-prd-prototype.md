@@ -70,6 +70,28 @@ _10% explore bets plus the rest of the backlog, including Fill-Ins (distractions
 - **Whole active roadmap (Now + Next + Later, 7 items):** 70 Core 71% (A1, A5a, A5, A2, A3) · 20 Adjacent 14% (A6) · 10 Explore 14% (A7)
 - This cycle is all Core on purpose: the misery is in the core discovery experience, and the only Explore bet, A7 (light v1), is unvalidated, so it doesn't take a Now slot over a proven Retention quick win.
 
+## Lab responses
+
+### Your strategic anchors
+- **Persona (M2), who are you solving for?:** The Lapsed Loyalist - A subscriber of many years with discerning taste. They cancelled after years of loyalty because the service stopped feeling personal.
+- **Primary success metric (M3), your leading indicator:** Retention
+- **Moment of misery (M2), the specific friction blocking the goal:** The searching algorithm is not giving consumers relevant content based on their interests and is not intuitive
+- **Guardrail metric (M3), what must not drop or break:** Retention Rate
+
+### Scan the backlog & set a human baseline
+- **My instinctive highest-impact picks before Claude (2 to 3 feature IDs + why they move my M3 metric):** A1 - This gives customers content they are interested in right from the homepage, A2 - Gives customers content they are interested in based on content they have enjoyed in the past
+
+### Override with your evidence
+- **Where did you override Claude? (feature + old vs. new score or lane + why):** I disagree with the prioritization of Mood Based Entry point as this will be another step for the user to do once they login
+- **Did Claude over-value a Sales/Eng request your M2 interviews don't support?:** No
+- **Did it underweight something your M3 cohort/funnel data strongly supports?:** Yes, Spotlight Curated Rail should have a higher value than the "Why you'll love this" Label
+
+### Check the roadmap before you ship
+- **My Now lane: one major project + one quick win, and what each ships:** Personalized Spotlight Queue v1 - This is a major effort and will ship "Your Spotlight" homepage row of 10 titles ranked from each subscriber's watch history and taste tags (rules-based, no new model), behind a feature flag for 50% of returning and reactivated subscribers. Spotlight Curated Rail is our Quick win and will consist of shipping an editor-picked rail of 12 titles, refreshed weekly from a CMS list, placed above the algorithmic rows on the homepage.
+- **My 70 / 20 / 10 check: mix reported in the file matches what I intend to ship:** Yes
+- **What I cut, and the "no" I'm protecting the scope from:** I cut Mood Based Entry point as this will be another step for the user to do once they login
+- **My Later backlog: explore bets and requests I'm parking, and where each came from:** Curator Profiles (light v1), Spotlight Digest Email, Hidden Gem badge. All 3 of these came from our backlog
+
 ## PRD snippets
 
 _The key elements of your simplified PRD._
