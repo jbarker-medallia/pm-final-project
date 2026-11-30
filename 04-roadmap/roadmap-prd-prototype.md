@@ -18,11 +18,11 @@
 | A1 | Spotlight Curated Rail | 4 | 2 | Quick Win | 70 Core | Now | Human picks skip the algorithm the Lapsed Loyalist stopped trusting, so the homepage feels personal right away. This gives Retention a quick lift. |
 | A2 | "Why You'll Love This" Label | 5 | 2 | Quick Win | 70 Core | Next | Telling users why a title fits them restores the sense of being understood and cuts decision paralysis. It reuses the taste signal from A5a, so it follows A5a. |
 | A3 | Hidden Gem Badge | 3 | 1 | Fill-In | 70 Core | Later | Appeals to discerning taste but doesn't fix bad recommendations. It's cheap, but a distraction this quarter. |
-| A4 | Mood-Based Entry Point | 4 | 2 | Quick Win | 10 Explore | Later | Could make discovery feel easier and less like search, but nobody has tested whether lapsed users will pick a mood at login. |
+| A4 | Mood-Based Entry Point | 2 | 2 | Fill-In | 10 Explore | Cut | It adds a step at login before the Lapsed Loyalist sees anything, and a service that knew them wouldn't need to ask how they feel. |
 | A5a | Personalized Spotlight Queue, v1 | 5 | 3 | Major Project | 70 Core | Now | The first shippable "Your Spotlight" row, built from existing taste data, goes straight at irrelevant recommendations, the main Retention problem. |
 | A5 | Personalized Spotlight Queue, full rollout | 5 | 5 | Major Project | 70 Core | Next | Full AI ranking, feedback loop and 100% rollout are too big for one sprint. Scale it once A5a shows a Retention lift. |
 | A6 | Spotlight Digest Email | 4 | 2 | Quick Win | 20 Adjacent | Later | A win-back channel for lapsed loyalists, but it needs A5 picks to be good, or it spreads the same irrelevant recommendations. |
-| A7 | Curator Profiles | 3 | 4 | Time Sinker | 10 Explore | Cut | Social and follow features are costly, and the persona wants the service to know them, not to follow other people's taste. |
+| A7 | Curator Profiles (light v1) | 3 | 2 | Fill-In | 10 Explore | Later | A light v1 (curator name and pick note on titles, no social graph or follow system) tests whether editorial voice makes Spotlight feel personal. |
 | A8 | Watch Party (Spotlight) | 2 | 5 | Time Sinker | 10 Explore | Cut | Real-time sync plus chat doesn't address relevance, and the persona's pain is discovery, not co-viewing. |
 | A9 | Advanced Filter Engine | 3 | 3 | Time Sinker | 70 Core | Cut | Puts the discovery work back on the user. More controls aren't "personal" and won't win back a Lapsed Loyalist. |
 | A10 | Offline Download | 2 | 4 | Time Sinker | 20 Adjacent | Cut | DRM and storage work with no link to the relevance problem that drives churn. |
@@ -51,7 +51,7 @@ _10% explore bets plus the rest of the backlog, including Fill-Ins (distractions
 
 | ID | Item | Outcome | Request came from |
 |---|---|---|---|
-| A4 | Mood-Based Entry Point | Lapsed loyalists find something to watch in under 1 minute by choosing a mood instead of searching. | Module 2 discovery interviews (lapsed-subscriber synthesis) |
+| A7 | Curator Profiles (light v1) | Lapsed loyalists trust Spotlight picks more because they come from a named curator with a point of view. | Content & editorial team |
 | A6 | Spotlight Digest Email | Lapsed and at-risk subscribers come back to the app because of 3 picks that feel personal. | Lifecycle / CRM marketing team |
 | A3 | Hidden Gem Badge | Discerning viewers spot high-quality titles that few people have seen, without having to dig. | Content & editorial team |
 
@@ -59,7 +59,7 @@ _10% explore bets plus the rest of the backlog, including Fill-Ins (distractions
 
 | ID | Feature | Reason |
 |---|---|---|
-| A7 | Curator Profiles | Time Sinker (V3/E4): it needs a social graph and profile pages, and following someone else's taste doesn't fix "the service doesn't know me." |
+| A4 | Mood-Based Entry Point | Rescored V2/E2: a mood picker at login adds friction before the persona sees a single title. Personalization (A5) should infer taste instead of asking for it. |
 | A8 | Watch Party (Spotlight) | Time Sinker (V2/E5): real-time sync and chat would use the whole team for a co-viewing problem the persona doesn't have. |
 | A9 | Advanced Filter Engine | Time Sinker (V3/E3): it pushes discovery back onto the user. Personalization (A5) addresses the same pain better. |
 | A10 | Offline Download | Time Sinker (V2/E4): heavy DRM and storage work that has nothing to do with relevance-driven churn. |
@@ -67,8 +67,8 @@ _10% explore bets plus the rest of the backlog, including Fill-Ins (distractions
 ### Now lane mix (70 / 20 / 10)
 
 - **Now lane:** 70 Core 100% (A5a, A1) · 20 Adjacent 0% · 10 Explore 0%
-- **Whole active roadmap (Now + Next + Later, 7 items):** 70 Core 71% (A1, A5a, A5, A2, A3) · 20 Adjacent 14% (A6) · 10 Explore 14% (A4)
-- This cycle is all Core on purpose: the misery is in the core discovery experience, and the only Explore bet, A4, is unvalidated, so it doesn't take a Now slot over a proven Retention quick win.
+- **Whole active roadmap (Now + Next + Later, 7 items):** 70 Core 71% (A1, A5a, A5, A2, A3) · 20 Adjacent 14% (A6) · 10 Explore 14% (A7)
+- This cycle is all Core on purpose: the misery is in the core discovery experience, and the only Explore bet, A7 (light v1), is unvalidated, so it doesn't take a Now slot over a proven Retention quick win.
 
 ## PRD snippets
 
