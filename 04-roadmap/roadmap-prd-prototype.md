@@ -94,12 +94,96 @@ _10% explore bets plus the rest of the backlog, including Fill-Ins (distractions
 
 ## PRD snippets
 
-_The key elements of your simplified PRD._
+**Personalized Spotlight Queue v1 (A5a)** · **Author:** Me · **Status:** Draft · **Target:** High-Fidelity Prototype
 
-_____
+### 1. The big picture
+
+**Vision:** Every returning subscriber opens StreamLine to a row of titles picked from their own viewing history, so the service feels personal again within seconds.
+
+**Press release:**
+> *StreamLine Spotlight brings back the feeling that the service knows you.* Long-time subscribers told us they left because StreamLine stopped feeling personal: search and recommendations showed what was popular, not what fit their taste. Starting this cycle, returning and reactivated subscribers land on **Your Spotlight**, a row of 10 titles ranked from their own years of watch history and taste tags, with nothing they've already finished.
+>
+> If a pick misses, one tap on **Not for me** swaps in the next-best match right away. A Lapsed Loyalist doesn't have to search, filter or answer questions at login. They see 10 titles that fit their taste, with no searching required. Spotlight v1 launches behind a feature flag to 50% of returning subscribers so we can prove it keeps them coming back.
+
+**Success metrics:**
+
+| Metric | Type | Target | Measured how |
+|---|---|---|---|
+| Retention | Primary | 30-day return rate for returning/reactivated subscribers in the 50% Spotlight cohort beats the 50% holdout (proposed target: +5 pts, to confirm in M3) | Return-visit events by flag cohort, Retention dashboard |
+| Retention Rate | Guardrail | No drop vs. holdout for the overall subscriber base during the test window | Subscription status by cohort |
+
+### 2. The details
+
+**User stories**
+
+1. *As a* Lapsed Loyalist returning after cancelling, *I want* the first row I see to reflect the titles I've loved over the years, *so that* StreamLine feels like it remembers me.
+   - **AC:** "Your Spotlight" is the first content row on the homepage. It shows exactly 10 titles, and at least 8 of them share at least one of my top 3 taste tags.
+2. *As a* subscriber with discerning taste, *I want* to never be shown titles I've already finished, *so that* I don't lose trust in the picks.
+   - **AC:** 0 completed titles (≥ 90% watched) appear in the row, including after any number of dismissals.
+3. *As a* returning subscriber, *I want* to dismiss a pick that misses and see a better one straight away, *so that* I keep browsing my own row instead of going back to search.
+   - **AC:** "Not for me" removes the tile and fills the same slot with the next-ranked unseen title in under 300 ms. A dismissed title doesn't reappear in that session.
+
+**Screens to build (3)**
+
+| # | Screen | UI elements |
+|---|---|---|
+| 1 | **Entry point: Homepage after login** | "Welcome back" header with member-since year · **Your Spotlight** row (first row) · generic "Trending now" row below for contrast · theme toggle |
+| 2 | **Feature core: Spotlight row and title panel** | 10 tiles (title, year, up to 3 taste-tag chips) · "Not for me" button per tile · tile select opens a title panel (synopsis, tags, runtime, **Play** button, Close) · live count of titles left in the pool |
+| 3 | **Success / confirmation: Now playing** | "Now playing: [Title]" confirmation · which Spotlight slot it came from · "Back to Your Spotlight" button · session summary (picks viewed, dismissed, played) |
+
+**Functional requirements (from Must have)**
+
+1. **FR1:** For returning/reactivated subscribers, "Your Spotlight" renders as the **first** content row, with exactly **10** tiles when the pool holds at least 10 eligible titles.
+2. **FR2:** Each eligible title's score = sum of matches between its tags and the subscriber's taste-tag weights. Weights come from completed titles in watch history, and titles from the last 3 years count double. Ties are broken by catalog quality rating. Rules only, no model.
+3. **FR3:** Titles the subscriber has completed (≥ 90% watched) are excluded from the pool. 0 can appear.
+4. **FR4:** "Not for me" removes the tile and backfills the **same slot** with the highest-scoring title not yet shown, in < 300 ms.
+5. **FR5:** Dismissed titles are excluded for the rest of the session and are never re-shown by backfill.
+
+**Smart behaviors**
+
+| Situation (If…) | Outcome (Then…) |
+|---|---|
+| The subscriber dismisses 2 titles that share the same top tag in one session | That tag's weight is halved for the session, and the next backfills shift toward their other tags |
+| A title is partly watched (1–89%) | It stays eligible but is ranked below unwatched titles of equal score. "Continue watching" isn't this row's job |
+| Fewer than 10 eligible titles remain after dismissals | Show the remaining tiles plus a "That's all your strongest matches for now" note. Never pad with untagged or popular titles |
+| Two titles have the same score | The higher catalog quality rating goes first |
+| The subscriber presses Play | Go to Now playing and record the slot position and the dismiss count before the play (the Retention leading signal) |
+
+**Technical constraints (what not to build)**
+
+- **No external APIs:** the catalog, taste tags and watch history are a fixed in-file mock dataset. No recommendation service and no LLM calls.
+- **No login:** the prototype opens already signed in as a mock returning subscriber, with a demo profile switcher for testing.
+- **useState only:** all state lives in memory (one state object in the single-file prototype). No localStorage, backend or persistence, and state resets on reload.
+- No video playback. Play goes to a confirmation screen.
+
+### 3. The logistics
+
+**Features out (Won't have now):** AI taste-profile ranking model and 100% rollout (A5, Next) · "Why You'll Love This" AI reasons (A2, Next) · mood picker at login (A4, cut) · advanced filters (A9, cut) · digest email (A6) and curator tags (A7) · changes to search results · blending taste across profiles in a household.
+
+**Edge cases**
+
+| Unhappy path | Handling |
+|---|---|
+| Subscriber has thin history (< 5 completed titles) | v1 ranks from what exists and shows a "We're still learning your taste" note. The A1 curated-rail fallback is a Should, not built in the prototype |
+| Every eligible title has been dismissed | Row shows the empty-state note and a "Reset my picks" link. It never fills with generic titles |
+| A title's tags or metadata are missing | It's excluded from scoring (score 0), so it can't rank on guesswork |
+| **Safety / hallucination guard** | The row only shows titles whose IDs exist in the catalog, and tag chips come only from catalog metadata. v1 generates no text, so no reason or description can be made up. Any ID not in the catalog is dropped before render |
+
+**Decision log**
+
+1. **Rules-based ranking, not an AI model, for v1.** A model is A5 scope and wouldn't ship in 3 weeks with 2 engineers. Rules built on years of Loyalist history are enough to test whether *personal* beats *popular* for Retention.
+2. **Dismiss is a Must; explanations are not.** "Not for me" lets a Loyalist fix a miss without leaving their row. "Why You'll Love This" text (A2) waits for Next, so v1 has no generated copy to fact-check.
+
+**Evals**
+
+| Eval | Target | How |
+|---|---|---|
+| Relevance accuracy | ≥ 80% of the 10 titles share at least one of the profile's top 3 taste tags, across all demo profiles | Automated check on generated rows |
+| Time-on-task | A returning subscriber goes from homepage load to Play on a Spotlight title in ≤ 30 s | Usability test with 5 lapsed-subscriber participants |
+| Safety triggers | 0 completed titles, 0 re-shown dismissed titles and 0 non-catalog IDs across 100 dismiss/backfill cycles | Scripted run of dismissals per profile |
 
 ## Wireframes / prototype
 
 _A visual or interactive model of your proposed solution._
 
-_[screenshot or link to your prototype]_
+**Prototype:** [`04-roadmap/prototype.html`](prototype.html). It shows a returning Lapsed Loyalist landing on a 10-title "Your Spotlight" row ranked from their own history, dismissing misses with instant same-slot backfill, and choosing a title to play.
