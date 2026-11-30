@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamLine · Your Spotlight (A5a prototype)</title>
+<style>
+  :root, [data-theme="light"] {
+    --bg:#f6f7f9; --surface:#ffffff; --raised:#eef1f5; --border:#c4cad3;
+    --text:#15181d; --muted:#454c57; --accent:#0b4fa8; --on-accent:#ffffff;
+    --chip-bg:#dbe8ff; --chip-fg:#0a3577; --warn-bg:#fff1d6; --warn-fg:#5c3b00;
+    --ok-bg:#d8f2e3; --ok-fg:#0c4d2b; --bad-bg:#fde2e1; --bad-fg:#7a1410;
+  }
+  [data-theme="dark"] {
+    --bg:#101317; --surface:#1b1f25; --raised:#252a32; --border:#3d4450;
+    --text:#f1f3f6; --muted:#bcc3cd; --accent:#8cbcff; --on-accent:#0b1424;
+    --chip-bg:#1c3561; --chip-fg:#dbe8ff; --warn-bg:#4a3608; --warn-fg:#ffe9bf;
+    --ok-bg:#173d2a; --ok-fg:#d8f2e3; --bad-bg:#5a1d1b; --bad-fg:#fde2e1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  button,select{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--surface);border-bottom:1px solid var(--border)}
+  .brand{font-weight:800;font-size:18px}
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+  .btn{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px;cursor:pointer}
+  .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+  select{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 8px}
+  main{padding:20px 24px 40px;max-width:1280px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 2px} h2{font-size:19px;margin:0}
+  .muted{color:var(--muted)}
+  .rowhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:22px 0 10px;flex-wrap:wrap}
+  .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
+  .poster{height:54px}
+  .tile .body{padding:10px;flex:1;display:flex;flex-direction:column;gap:6px}
+  .open{all:unset;cursor:pointer;font-weight:700;color:var(--text)}
+  .open:hover{text-decoration:underline}
+  .meta{font-size:13px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:4px}
+  .chip{font-size:12px;font-weight:600;background:var(--chip-bg);color:var(--chip-fg);padding:1px 7px;border-radius:999px}
+  .chip.dim{background:var(--raised);color:var(--text)}
+  .tile .actions{display:flex;justify-content:space-between;align-items:center;padding:0 10px 10px}
+  .nfm{background:none;border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:13px;cursor:pointer}
+  .slot{font-size:12px;color:var(--muted)}
+  .fresh{animation:flash .9s ease-out}
+  @keyframes flash{from{box-shadow:0 0 0 3px var(--accent)}to{box-shadow:0 0 0 0 transparent}}
+  .note{background:var(--warn-bg);color:var(--warn-fg);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:14px}
+  .note button{background:none;border:none;color:var(--warn-fg);text-decoration:underline;cursor:pointer;padding:0;font-weight:700}
+  .trending .tile{opacity:1}
+  .trending .open{cursor:default}
+  dialog{border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);max-width:520px;width:92%;padding:0}
+  dialog::backdrop{background:rgba(0,0,0,.55)}
+  .panel{padding:18px}
+  .panel .btns{display:flex;gap:10px;margin-top:14px}
+  .confirm{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:640px;margin:30px auto}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+  .stat{background:var(--raised);border-radius:8px;padding:8px 12px;font-size:14px}
+  .evals{margin-top:30px;border-top:1px solid var(--border);padding-top:14px;font-size:14px}
+  .pass{background:var(--ok-bg);color:var(--ok-fg);padding:1px 8px;border-radius:999px;font-weight:700}
+  .fail{background:var(--bad-bg);color:var(--bad-fg);padding:1px 8px;border-radius:999px;font-weight:700}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="brand">StreamLine</span>
+  <div class="controls">
+    <label for="profile" class="muted">Demo profile</label>
+    <select id="profile"></select>
+    <button class="btn" id="theme" type="button" aria-pressed="false">Dark mode</button>
+  </div>
+</div>
+
+<main>
+  <!-- Screen 1 + 2: Homepage entry point with Spotlight row -->
+  <section id="home">
+    <h1 id="welcome"></h1>
+    <p class="muted" id="since"></p>
+
+    <div class="rowhead">
+      <h2>Your Spotlight</h2>
+      <span class="muted" id="poolInfo" aria-live="polite"></span>
+    </div>
+    <div class="row" id="spotlight" aria-label="Your Spotlight, 10 picks based on your viewing history"></div>
+    <div id="rowNote"></div>
+
+    <div class="rowhead"><h2>Trending now</h2><span class="muted">Same for everyone (the old experience)</span></div>
+    <div class="row trending" id="trending"></div>
+
+    <details class="evals">
+      <summary><b>Run evals</b> (relevance accuracy and safety triggers from the PRD)</summary>
+      <p><button class="btn" id="runEvals" type="button">Run all evals</button></p>
+      <div id="evalOut"></div>
+    </details>
+  </section>
+
+  <!-- Screen 3: Success / confirmation -->
+  <section id="playing" hidden>
+    <div class="confirm" role="status">
+      <p class="muted" style="margin:0">Now playing</p>
+      <h1 id="npTitle"></h1>
+      <p id="npFrom" class="muted"></p>
+      <div class="stats" id="npStats"></div>
+      <button class="btn primary" id="back" type="button">Back to Your Spotlight</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="panel" aria-labelledby="pTitle">
+  <div class="panel">
+    <h2 id="pTitle"></h2>
+    <p class="meta" id="pMeta"></p>
+    <div class="chips" id="pTags"></div>
+    <p id="pSyn"></p>
+    <div class="btns">
+      <button class="btn primary" id="play" type="button">▶ Play</button>
+      <button class="btn" id="close" type="button">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* ---------- Mock data (no external APIs) ---------- */
+const CATALOG = [
+  {id:"t01",title:"Rain on Halsted Street",year:1974,min:112,rating:8.4,tags:["noir","crime","70s"],syn:"A night-shift cab driver is pulled into a city-hall cover-up."},
+  {id:"t02",title:"The Quiet Ledger",year:1978,min:124,rating:8.1,tags:["slow-burn","crime","70s"],syn:"An auditor finds one number that doesn't add up, and won't let it go."},
+  {id:"t03",title:"Salt & Smoke",year:2019,min:131,rating:8.6,tags:["slow-burn","foreign","drama"],syn:"Two sisters reopen their late father's fishing business on the Galician coast."},
+  {id:"t04",title:"Ninth Precinct",year:1976,min:105,rating:7.6,tags:["noir","crime","70s"],syn:"A detective investigates the precinct that trained him."},
+  {id:"t05",title:"Under Copper Skies",year:2021,min:118,rating:8.0,tags:["foreign","slow-burn","thriller"],syn:"A mining-town translator overhears something she wasn't meant to."},
+  {id:"t06",title:"The Last Projectionist",year:1972,min:99,rating:8.8,tags:["70s","drama","slow-burn"],syn:"The final week of a small-town cinema, told through the man in the booth."},
+  {id:"t07",title:"Glass Harbor",year:2017,min:127,rating:7.9,tags:["noir","thriller","foreign"],syn:"A Danish harbor pilot is blackmailed over one missed signal."},
+  {id:"t08",title:"Low Tide Confession",year:1979,min:101,rating:7.4,tags:["noir","70s","crime"],syn:"A priest hears a confession that implicates his own brother."},
+  {id:"t09",title:"Ashfall Road",year:2022,min:140,rating:8.2,tags:["slow-burn","crime","drama"],syn:"A rural sheriff spends a winter on one unsolved disappearance."},
+  {id:"t10",title:"The Tailor of Oporto",year:2016,min:115,rating:8.3,tags:["foreign","drama","period"],syn:"A tailor shelters a fugitive in 1930s Portugal."},
+  {id:"t11",title:"Midnight Arithmetic",year:1975,min:96,rating:7.2,tags:["crime","70s","thriller"],syn:"A bookie and a math professor run the perfect scheme, until they don't."},
+  {id:"t12",title:"Lantern Valley",year:2020,min:122,rating:7.7,tags:["slow-burn","foreign","drama"],syn:"An elderly beekeeper teaches a runaway the only trade she knows."},
+  {id:"t13",title:"Coldwater Files",year:2018,min:109,rating:7.1,tags:["crime","thriller","noir"],syn:"A disgraced reporter re-reads twenty years of police files."},
+  {id:"t14",title:"Wild Shores",year:2021,min:52,rating:8.7,tags:["documentary","nature","british"],syn:"A year on Britain's wildest coastlines."},
+  {id:"t15",title:"The Vicar's Allotment",year:2015,min:30,rating:8.0,tags:["british","comedy","period"],syn:"A village vicar's gardening feud escalates beyond reason."},
+  {id:"t16",title:"Kingdom of Moss",year:2019,min:58,rating:8.5,tags:["documentary","nature"],syn:"The hidden life of the forest floor, in extreme close-up."},
+  {id:"t17",title:"Lady Ashcombe's Wager",year:2014,min:128,rating:7.8,tags:["period","drama","british"],syn:"A widow bets her estate on a horse no one believes in."},
+  {id:"t18",title:"The Committee",year:2022,min:28,rating:7.6,tags:["british","comedy"],syn:"A parish council that cannot agree on anything, including the minutes."},
+  {id:"t19",title:"Ocean Clockwork",year:2023,min:55,rating:8.9,tags:["documentary","nature"],syn:"How tides, moons and migrations keep time together."},
+  {id:"t20",title:"Hartfield House",year:2017,min:60,rating:7.9,tags:["period","drama","british"],syn:"Upstairs and downstairs, one hard winter in 1911."},
+  {id:"t21",title:"Feathers & Fury",year:2020,min:48,rating:7.5,tags:["documentary","nature","british"],syn:"Britain's birds of prey, filmed over four seasons."},
+  {id:"t22",title:"Mr Pemberton Regrets",year:2018,min:95,rating:7.3,tags:["british","comedy","period"],syn:"A butler's single mistake unravels a dinner party."},
+  {id:"t23",title:"The Mapmaker's Daughter",year:2016,min:121,rating:7.7,tags:["period","drama"],syn:"She finishes her father's last map and finds what he hid in it."},
+  {id:"t24",title:"Inside the Hive",year:2022,min:50,rating:8.1,tags:["documentary","nature"],syn:"A single colony, from spring swarm to winter cluster."},
+  {id:"t25",title:"Two Pints and a Funeral",year:2019,min:92,rating:7.0,tags:["british","comedy"],syn:"Old friends, one wake and far too many speeches."},
+  {id:"t26",title:"Stormwatch",year:2018,min:56,rating:7.4,tags:["documentary","nature"],syn:"Following the storm chasers of the North Atlantic."},
+  {id:"t27",title:"Velocity X",year:2023,min:118,rating:6.4,tags:["action","sci-fi"],syn:"A courier races a rogue AI across a megacity."},
+  {id:"t28",title:"Galaxy Squad 3",year:2024,min:131,rating:6.1,tags:["action","sci-fi","comedy"],syn:"The squad is back, bigger and louder."},
+  {id:"t29",title:"Love in Lisbon",year:2023,min:101,rating:6.3,tags:["romance","comedy"],syn:"Two rivals, one apartment, one summer."},
+  {id:"t30",title:"Scream Island",year:2024,min:94,rating:5.9,tags:["horror"],syn:"A reality show goes very wrong."},
+  {id:"t31",title:"Turbo Paws",year:2024,min:88,rating:6.6,tags:["animation","comedy"],syn:"A racing dog with something to prove."},
+  {id:"t32",title:"Untagged Restoration",year:1971,min:100,rating:9.0,tags:[],syn:"Archive title with missing metadata. Must never rank (edge case)."}
+];
+const TRENDING = ["t27","t28","t29","t30","t31"];
+const PROFILES = {
+  p1:{name:"Alex",since:2014,away:"7 months",history:[
+    {id:"t03",pct:100,yearsAgo:4},{id:"t06",pct:100,yearsAgo:6},{id:"t01",pct:100,yearsAgo:2},{id:"t07",pct:95,yearsAgo:1},
+    {id:"t02",pct:40,yearsAgo:1},{id:"t15",pct:100,yearsAgo:8},{id:"t09",pct:20,yearsAgo:1}]},
+  p2:{name:"Sam",since:2011,away:"1 year",history:[
+    {id:"t14",pct:100,yearsAgo:1},{id:"t20",pct:100,yearsAgo:3},{id:"t18",pct:100,yearsAgo:2},{id:"t16",pct:92,yearsAgo:5},
+    {id:"t17",pct:60,yearsAgo:1},{id:"t01",pct:100,yearsAgo:9},{id:"t32",pct:100,yearsAgo:2}]}
+};
+const BY_ID = Object.fromEntries(CATALOG.map(t => [t.id, t]));
+const ROW_SIZE = 10;
+
+/* ---------- Ranking engine (rules only, FR2-FR5) ---------- */
+function tasteWeights(profile, tagFactor = {}) {
+  const w = {};
+  profile.history.filter(h => h.pct >= 90 && BY_ID[h.id]).forEach(h => {
+    BY_ID[h.id].tags.forEach(tag => { w[tag] = (w[tag] || 0) + (h.yearsAgo <= 3 ? 2 : 1); });
+  });
+  for (const t in tagFactor) if (w[t]) w[t] *= tagFactor[t];
+  return w;
+}
+function rankPool(profile, tagFactor) {
+  const w = tasteWeights(profile, tagFactor);
+  const completed = new Set(profile.history.filter(h => h.pct >= 90).map(h => h.id));
+  const partial = new Set(profile.history.filter(h => h.pct > 0 && h.pct < 90).map(h => h.id));
+  return CATALOG
+    .filter(t => !completed.has(t.id) && t.tags.length > 0)               // FR3 + missing-metadata guard
+    .map(t => ({ id: t.id, score: t.tags.reduce((s, tag) => s + (w[tag] || 0), 0), partial: partial.has(t.id), rating: t.rating }))
+    .filter(x => x.score > 0)                                              // never pad with unrelated titles
+    .sort((a, b) => b.score - a.score || a.partial - b.partial || b.rating - a.rating)
+    .map(x => x.id);
+}
+function topTags(profile, n = 3) {
+  return Object.entries(tasteWeights(profile)).sort((a, b) => b[1] - a[1]).slice(0, n).map(e => e[0]);
+}
+const safe = ids => ids.filter(id => BY_ID[id]);                            // hallucination guard: catalog IDs only
+
+/* ---------- State (single in-memory object, useState-equivalent) ---------- */
+let state;
+function freshState(profileId) {
+  const profile = PROFILES[profileId];
+  return { profileId, slots: safe(rankPool(profile, {})).slice(0, ROW_SIZE), dismissed: new Set(),
+           tagDismiss: {}, tagFactor: {}, screen: "home", panelId: null, freshSlot: -1,
+           stats: { opened: 0, dismissed: 0, played: null } };
+}
+function setState(patch) { state = { ...state, ...patch }; render(); }
+
+function nextBest() {
+  const pool = safe(rankPool(PROFILES[state.profileId], state.tagFactor));
+  return pool.find(id => !state.slots.includes(id) && !state.dismissed.has(id)) || null;
+}
+function dismiss(slotIdx) {
+  const t0 = performance.now();
+  const id = state.slots[slotIdx];
+  const dismissed = new Set(state.dismissed).add(id);
+  // Smart behavior: 2 dismissals sharing the same tag halve that tag's weight (once) for the session
+  const tagDismiss = { ...state.tagDismiss }, tagFactor = { ...state.tagFactor };
+  BY_ID[id].tags.forEach(tag => {
+    tagDismiss[tag] = (tagDismiss[tag] || 0) + 1;
+    if (tagDismiss[tag] === 2) tagFactor[tag] = 0.5;
+  });
+  state = { ...state, dismissed, tagDismiss, tagFactor };
+  const repl = nextBest();
+  const slots = [...state.slots];
+  if (repl) slots[slotIdx] = repl; else slots.splice(slotIdx, 1);          // FR4: same-slot backfill
+  setState({ slots, freshSlot: repl ? slotIdx : -1, stats: { ...state.stats, dismissed: state.stats.dismissed + 1 } });
+  console.log(`backfill ${(performance.now() - t0).toFixed(1)} ms`);
+}
+
+/* ---------- Rendering ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const hue = id => (parseInt(id.slice(1)) * 47) % 360;
+function tileHTML(id, i, interactive) {
+  const t = BY_ID[id];
+  const tags = t.tags.slice(0, 3).map(g => `<span class="chip${interactive ? "" : " dim"}">${esc(g)}</span>`).join("");
+  return `<article class="tile${i === state.freshSlot ? " fresh" : ""}">
+    <div class="poster" aria-hidden="true" style="background:linear-gradient(135deg,hsl(${hue(id)} 45% 45%),hsl(${(hue(id)+40)%360} 45% 30%))"></div>
+    <div class="body">
+      <button class="open" ${interactive ? `data-open="${id}"` : "disabled"} type="button">${esc(t.title)}</button>
+      <span class="meta">${t.year} · ${t.min} min</span>
+      <div class="chips">${tags}</div>
+    </div>
+    ${interactive ? `<div class="actions"><span class="slot">Pick ${i + 1}</span>
+      <button class="nfm" data-dismiss="${i}" type="button" aria-label="Not for me: ${esc(t.title)}">Not for me</button></div>` : ""}
+  </article>`;
+}
+function render() {
+  const p = PROFILES[state.profileId];
+  document.getElementById("home").hidden = state.screen !== "home";
+  document.getElementById("playing").hidden = state.screen !== "playing";
+
+  document.getElementById("welcome").textContent = `Welcome back, ${p.name}`;
+  document.getElementById("since").textContent = `Member since ${p.since} · away ${p.away}. Your Spotlight is built from ${p.history.filter(h=>h.pct>=90).length} titles you finished.`;
+  document.getElementById("spotlight").innerHTML = state.slots.map((id, i) => tileHTML(id, i, true)).join("");
+  document.getElementById("trending").innerHTML = TRENDING.map((id, i) => tileHTML(id, i, false)).join("");
+
+  const remaining = safe(rankPool(p, state.tagFactor)).filter(id => !state.slots.includes(id) && !state.dismissed.has(id)).length;
+  document.getElementById("poolInfo").textContent = `${state.slots.length} showing · ${remaining} more matches · ${state.stats.dismissed} dismissed`;
+  const note = document.getElementById("rowNote");
+  const thin = p.history.filter(h => h.pct >= 90).length < 5;
+  if (state.slots.length === 0) note.innerHTML = `<div class="note">You've dismissed all your strongest matches for now. <button type="button" id="reset">Reset my picks</button></div>`;
+  else if (state.slots.length < ROW_SIZE) note.innerHTML = `<div class="note">That's all your strongest matches for now. We won't fill your Spotlight with titles that don't fit your taste.</div>`;
+  else if (thin) note.innerHTML = `<div class="note">We're still learning your taste.</div>`;
+  else note.innerHTML = "";
+
+  if (state.screen === "playing") {
+    const t = BY_ID[state.stats.played.id];
+    document.getElementById("npTitle").textContent = t.title;
+    document.getElementById("npFrom").textContent = `From Your Spotlight, pick ${state.stats.played.slot + 1} of ${ROW_SIZE}.`;
+    document.getElementById("npStats").innerHTML =
+      `<span class="stat">Titles opened: <b>${state.stats.opened}</b></span>
+       <span class="stat">Dismissed before play: <b>${state.stats.dismissed}</b></span>
+       <span class="stat">Time to play: <b>${state.stats.played.secs}s</b></span>`;
+    document.getElementById("back").focus();
+  }
+}
+
+/* ---------- Events ---------- */
+const panel = document.getElementById("panel");
+let sessionStart = performance.now();
+document.getElementById("spotlight").addEventListener("click", e => {
+  const d = e.target.closest("[data-dismiss]"), o = e.target.closest("[data-open]");
+  if (d) dismiss(+d.dataset.dismiss);
+  if (o) {
+    const t = BY_ID[o.dataset.open];
+    state = { ...state, panelId: t.id, stats: { ...state.stats, opened: state.stats.opened + 1 } };
+    document.getElementById("pTitle").textContent = t.title;
+    document.getElementById("pMeta").textContent = `${t.year} · ${t.min} min · rated ${t.rating}`;
+    document.getElementById("pTags").innerHTML = t.tags.map(g => `<span class="chip">${esc(g)}</span>`).join("");
+    document.getElementById("pSyn").textContent = t.syn;
+    panel.showModal(); document.getElementById("play").focus();
+  }
+});
+document.getElementById("rowNote").addEventListener("click", e => { if (e.target.id === "reset") setState(freshState(state.profileId)); });
+document.getElementById("close").addEventListener("click", () => panel.close());
+document.getElementById("play").addEventListener("click", () => {
+  panel.close();
+  const slot = state.slots.indexOf(state.panelId);
+  setState({ screen: "playing", stats: { ...state.stats, played: { id: state.panelId, slot, secs: Math.round((performance.now() - sessionStart) / 1000) } } });
+});
+document.getElementById("back").addEventListener("click", () => { sessionStart = performance.now(); setState({ screen: "home", freshSlot: -1, stats: { opened: 0, dismissed: state.stats.dismissed, played: null } }); });
+const sel = document.getElementById("profile");
+sel.innerHTML = Object.entries(PROFILES).map(([k, p]) => `<option value="${k}">${p.name} (since ${p.since})</option>`).join("");
+sel.addEventListener("change", () => { sessionStart = performance.now(); state = freshState(sel.value); render(); });
+
+/* ---------- Evals (PRD section 3) ---------- */
+function runEvals() {
+  const out = [];
+  for (const [pid, p] of Object.entries(PROFILES)) {
+    const row = safe(rankPool(p, {})).slice(0, ROW_SIZE), top = topTags(p);
+    const hits = row.filter(id => BY_ID[id].tags.some(t => top.includes(t))).length;
+    const acc = Math.round(100 * hits / row.length);
+    out.push([`${p.name}: relevance accuracy (top tags: ${top.join(", ")})`, `${acc}% of ${row.length} titles`, acc >= 80]);
+
+    // Safety: up to 100 dismiss/backfill cycles
+    let s = freshState(pid), violations = 0, cycles = 0;
+    const completed = new Set(p.history.filter(h => h.pct >= 90).map(h => h.id));
+    const saved = state; state = s;
+    while (cycles < 100) {
+      if (!state.slots.length) state = freshState(pid);                     // pool exhausted: reset and keep cycling
+      const i = cycles % state.slots.length; const before = new Set(state.dismissed);
+      const id = state.slots[i]; before.add(id);
+      state = { ...state, dismissed: before };
+      const repl = nextBest(); const slots = [...state.slots];
+      if (repl) slots[i] = repl; else slots.splice(i, 1);
+      state = { ...state, slots };
+      if (slots.some(x => completed.has(x) || state.dismissed.has(x) || !BY_ID[x])) violations++;
+      cycles++;
+    }
+    state = saved;
+    out.push([`${p.name}: safety triggers over ${cycles} dismiss/backfill cycles`, `${violations} violations (completed, re-shown or non-catalog)`, violations === 0]);
+  }
+  document.getElementById("evalOut").innerHTML = "<ul>" + out.map(([n, v, ok]) =>
+    `<li>${esc(n)}: ${esc(v)} <span class="${ok ? "pass" : "fail"}">${ok ? "PASS" : "FAIL"}</span></li>`).join("") +
+    `</ul><p class="muted">Time-on-task (≤ 30 s from load to Play) is measured live on the Now playing screen and in usability tests.</p>`;
+}
+document.getElementById("runEvals").addEventListener("click", runEvals);
+
+/* ---------- Theme ---------- */
+const root = document.documentElement, themeBtn = document.getElementById("theme");
+function setTheme(t) { root.dataset.theme = t; themeBtn.textContent = t === "dark" ? "Light mode" : "Dark mode"; themeBtn.setAttribute("aria-pressed", String(t === "dark")); }
+setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+themeBtn.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+
+state = freshState("p1");
+render();
+</script>
+</body>
+</html>
