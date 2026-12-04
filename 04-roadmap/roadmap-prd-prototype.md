@@ -128,7 +128,7 @@ _10% explore bets plus the rest of the backlog, including Fill-Ins (distractions
 | # | Screen | UI elements |
 |---|---|---|
 | 1 | **Entry point: Homepage after login** | "Welcome back" header with member-since year · **Your Spotlight** row (first row) · generic "Trending now" row below for contrast · theme toggle |
-| 2 | **Feature core: Spotlight row and title panel** | 10 tiles (title, year, up to 3 taste-tag chips) · "Not for me" button per tile · tile select opens a title panel (synopsis, tags, runtime, **Play** button, Close) · live count of titles left in the pool |
+| 2 | **Feature core: Spotlight row and title panel** | 10 tiles (poster art, title, year, up to 3 taste-tag chips) · "Not for me" button per tile · tile select opens a title panel (synopsis, tags, runtime, **Play** button, Close) · live count of titles left in the pool |
 | 3 | **Success / confirmation: Now playing** | "Now playing: [Title]" confirmation · which Spotlight slot it came from · "Back to Your Spotlight" button · session summary (picks viewed, dismissed, played) |
 
 **Functional requirements (from Must have)**
